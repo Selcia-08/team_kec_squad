@@ -269,6 +269,35 @@ const DriverDashboard = () => {
     }, [route, loading, drawRouteOnMap]);
 
 
+    const handleNavigate = () => {
+        if (!route || !route.orders || route.orders.length === 0) return;
+
+        // Origin: Office
+        const origin = `${office[1]},${office[0]}`; // Lat,Lng
+
+        // Destination: Last Stop
+        const lastOrder = route.orders[route.orders.length - 1];
+        const lastCoords = getCoordinates(lastOrder);
+
+        if (!lastCoords) {
+            alert("Could not determine destination coordinates.");
+            return;
+        }
+
+        const destination = `${lastCoords[1]},${lastCoords[0]}`;
+
+        // Waypoints: All stops except the last one
+        const waypoints = route.orders.slice(0, -1).map(order => {
+            const coords = getCoordinates(order);
+            return coords ? `${coords[1]},${coords[0]}` : null;
+        }).filter(Boolean).join('|');
+
+        // Construct Google Maps URL
+        const url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&waypoints=${waypoints}&travelmode=driving`;
+
+        window.open(url, '_blank');
+    };
+
     const toggleDuty = async () => {
         if (systemStatus.dutyLocked) return;
 
@@ -399,6 +428,27 @@ const DriverDashboard = () => {
                                 🔄 Refresh Route
                             </button>
                         )}
+                        {route && (
+                            <button
+                                onClick={handleNavigate}
+                                className="btn"
+                                style={{
+                                    marginTop: '0.5rem',
+                                    width: '100%',
+                                    fontSize: '0.9rem',
+                                    background: 'var(--primary)',
+                                    border: 'none',
+                                    color: 'white',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '8px'
+                                }}
+                            >
+                                🚀 Start Navigation
+                            </button>
+                        )}
+
                     </div>
 
                     {/* Route Stats (if route assigned) */}
